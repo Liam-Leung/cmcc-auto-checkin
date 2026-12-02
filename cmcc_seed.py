@@ -108,9 +108,10 @@ class SeedConfig:
     """只取本脚本需要的字段；coc3_ticket 缺失时脚本整体跳过。"""
 
     def __init__(self, path: str):
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
-        self.path = Path(path)
-        self.phone = str(raw.get("phone") or "")
+        p = Path(path) if path else None
+        raw = json.loads(p.read_text(encoding="utf-8")) if p and p.exists() else {}
+        self.path = p or ROOT
+        self.phone = str(os.environ.get("CMCC_PHONE") or raw.get("phone") or "")
         self.coc3_ticket = str(os.environ.get("CMCC_COC3_TICKET")
                                or raw.get("coc3_ticket") or "")
         self.coc3_channel = str(os.environ.get("CMCC_COC3_CHANNEL")
